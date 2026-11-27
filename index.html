@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 18th Birthday! 🎉</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f3e8ff, #e9d5ff, #d8b4fe);
+      color: #2e1065;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(126, 34, 206, 0.18);
+      border-radius: 24px;
+      max-width: 540px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(88, 28, 135, 0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background: #7e22ce;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      color: #581c87;
+    }
+
+    p.message {
+      font-size: 1.02rem;
+      color: #3b0764;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .meme-box {
+      background: #1e1b2e;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 20px;
+      border: 2px dashed rgba(126, 34, 206, 0.45);
+    }
+
+    .meme-caption-top,
+    .meme-caption-bottom {
+      font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+    }
+
+    video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      margin: 10px 0;
+      background: #000;
+      display: block;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #7e22ce;
+      color: #ffffff;
+      border: none;
+      padding: 13px 22px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    button:hover {
+      background: #6b21a8;
+      transform: translateY(-2px);
+    }
+
+    button.secondary {
+      background: #f3e8ff;
+      color: #581c87;
+      border: 1px solid rgba(126, 34, 206, 0.3);
+    }
+
+    button.secondary:hover {
+      background: #e9d5ff;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <!-- Background Song -->
+  <audio id="bgMusic" src="birthday-song.mp3" preload="auto"></audio>
+
+  <div class="card">
+    <div class="date-badge">26 December • Level 18 Unlocked</div>
+    <h1>Happy 18th Birthday! 🎂</h1>
+
+    <p class="message" id="wishText">
+      Congratulations on officially turning 18—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.
+    </p>
+
+    <!-- Muted by Default Video Meme Section -->
+    <div class="meme-box">
+      <div class="meme-caption-top" id="memeTop">18 years old and suddenly mature?</div>
+      <video id="catVideo" muted autoplay loop playsinline controls>
+        <source id="videoSource" src="birthday-cat-1.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      <div class="meme-caption-bottom" id="memeBottom">Yeah right—enjoy the cake and have the best year!</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="btn-group">
+      <button id="musicBtn" onclick="toggleMusic()">Play Music</button>
+      <button class="secondary" onclick="toggleWish()">Switch Wish Style</button>
+    </div>
+  </div>
+
+  <script>
+    const wishes = [
+      {
+        text: "Congratulations on officially turning 18—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.",
+        top: "18 years old and suddenly mature?",
+        bottom: "Yeah right—enjoy the cake and have the best year!",
+        video: "birthday-cat-1.mp4"
+      },
+      {
+        text: "Welcome to 18! May this new chapter bring you genuine peace, big opportunities, loud laughs, and every single thing you have been hoping for. No matter how grown up you get, you will always have people cheering for you.",
+        top: "Happy Birthday to you!",
+        bottom: "Wishing you the sweetest 18th year ahead",
+        video: "birthday-cat-2.mp4"
+      }
+    ];
+
+    let wishIndex = 0;
+    const music = document.getElementById('bgMusic');
+    const btn = document.getElementById('musicBtn');
+    const video = document.getElementById('catVideo');
+
+    // Ensure video starts muted
+    video.muted = true;
+
+    function toggleWish() {
+      wishIndex = (wishIndex + 1) % wishes.length;
+      const current = wishes[wishIndex];
+
+      document.getElementById('wishText').textContent = current.text;
+      document.getElementById('memeTop').textContent = current.top;
+      document.getElementById('memeBottom').textContent = current.bottom;
+
+      const source = document.getElementById('videoSource');
+      source.src = current.video;
+      video.muted = true; // Keep muted when switching videos
+      video.load();
+      video.play().catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (music.paused) {
+        launchConfetti();
+        video.muted = true;
+        music.play();
+        btn.textContent = "Pause Music";
+      } else {
+        music.pause();
+        btn.textContent = "Play Music";
+      }
+    }
+
+    // If the user manually unmutes the video, pause background music so they don't overlap
+    video.addEventListener('volumechange', () => {
+      if (!video.muted && video.volume > 0 && !music.paused) {
+        music.pause();
+        btn.textContent = "Play Music";
+      }
+    });
+
+    // --- Confetti Animation ---
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let pieces = [];
+    const colors = ['#7e22ce', '#c084fc', '#f472b6', '#fbbf24', '#38bdf8'];
+
+    function launchConfetti() {
+      pieces = [];
+      for (let i = 0; i < 120; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 3 + 2,
+          angle: Math.random() * 360
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p) => {
+        p.y += p.speed;
+        p.angle += 2;
+        if (p.y > canvas.height) p.y = -10;
+        ctx.fillStyle = p.color;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+      requestAnimationFrame(updateConfetti);
+    }
+
+    launchConfetti();
+    updateConfetti();
+  </script>
+</body>
+</html>
