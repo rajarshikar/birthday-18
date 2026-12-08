@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy 18th Birthday, Priyadarshini! 🎉</title>
+  <title>Happy 18th Birthday, Priyadarshini</title>
   <style>
     * {
       box-sizing: border-box;
@@ -139,21 +139,18 @@
 <body>
   <canvas id="confetti"></canvas>
 
-  <!-- Background Song (Autoplay enabled + loop) -->
-  <audio id="bgMusic" src="birthday-song.mp3" preload="auto" autoplay loop></audio>
-
   <div class="card">
     <div class="date-badge">26 December • Level 18 Unlocked</div>
-    <h1>Happy 18th Birthday, Priyadarshini! 🎂</h1>
+    <h1>Happy 18th Birthday, Priyadarshini</h1>
 
     <p class="message" id="wishText">
       Congratulations on officially turning 18, Priyadarshini—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.
     </p>
 
-    <!-- Muted by Default Video Meme Section -->
+    <!-- Video Meme Section (Sound On by Default) -->
     <div class="meme-box">
       <div class="meme-caption-top" id="memeTop">18 years old and suddenly mature?</div>
-      <video id="catVideo" muted autoplay loop playsinline controls>
+      <video id="catVideo" autoplay loop playsinline controls>
         <source id="videoSource" src="birthday-cat-1.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
@@ -162,161 +159,5 @@
 
     <!-- Controls -->
     <div class="btn-group">
-      <button id="musicBtn" type="button">Pause Music</button>
-      <button id="switchWishBtn" class="secondary" type="button">Switch Wish Style</button>
-    </div>
-  </div>
-
-  <script>
-    const wishes = [
-      {
-        text: "Congratulations on officially turning 18, Priyadarshini—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.",
-        top: "18 years old and suddenly mature?",
-        bottom: "Yeah right—enjoy the cake, Priyadarshini!",
-        video: "birthday-cat-1.mp4"
-      },
-      {
-        text: "Welcome to 18, Priyadarshini! May this new chapter bring you genuine peace, big opportunities, loud laughs, and every single thing you have been hoping for. No matter how grown up you get, you will always have people cheering for you.",
-        top: "Happy Birthday, Priyadarshini!",
-        bottom: "Wishing you the sweetest 18th year ahead",
-        video: "birthday-cat-2.mp4"
-      }
-    ];
-
-    let wishIndex = 0;
-    let userPausedMusic = false;
-
-    const music = document.getElementById('bgMusic');
-    const musicBtn = document.getElementById('musicBtn');
-    const switchBtn = document.getElementById('switchWishBtn');
-    const video = document.getElementById('catVideo');
-    const videoSource = document.getElementById('videoSource');
-    const wishText = document.getElementById('wishText');
-    const memeTop = document.getElementById('memeTop');
-    const memeBottom = document.getElementById('memeBottom');
-
-    // Ensure video starts muted by default
-    video.muted = true;
-    video.defaultMuted = true;
-
-    function switchWish() {
-      wishIndex = (wishIndex + 1) % wishes.length;
-      const current = wishes[wishIndex];
-
-      wishText.textContent = current.text;
-      memeTop.textContent = current.top;
-      memeBottom.textContent = current.bottom;
-
-      videoSource.src = current.video;
-      video.muted = true;
-      video.load();
-      video.play().catch(() => {});
-    }
-
-    // Automatically switch wishing style every 15 seconds
-    let wishInterval = setInterval(switchWish, 15000);
-
-    function manualSwitchWish() {
-      switchWish();
-      clearInterval(wishInterval);
-      wishInterval = setInterval(switchWish, 15000);
-    }
-
-    function tryAutoplayMusic() {
-      if (userPausedMusic) return;
-      video.muted = true;
-      music.play()
-        .then(() => {
-          musicBtn.textContent = "Pause Music";
-        })
-        .catch(() => {
-          musicBtn.textContent = "Play Music";
-        });
-    }
-
-    function unlockAudioOnInteraction() {
-      if (music.paused && !userPausedMusic) {
-        tryAutoplayMusic();
-      }
-      document.removeEventListener('click', unlockAudioOnInteraction);
-      document.removeEventListener('touchstart', unlockAudioOnInteraction);
-    }
-
-    function toggleMusic() {
-      if (music.paused) {
-        userPausedMusic = false;
-        launchConfetti();
-        video.muted = true;
-        music.play().catch(() => {});
-        musicBtn.textContent = "Pause Music";
-      } else {
-        userPausedMusic = true;
-        music.pause();
-        musicBtn.textContent = "Play Music";
-      }
-    }
-
-    switchBtn.addEventListener('click', manualSwitchWish);
-    musicBtn.addEventListener('click', toggleMusic);
-    window.addEventListener('DOMContentLoaded', tryAutoplayMusic);
-    document.addEventListener('click', unlockAudioOnInteraction);
-    document.addEventListener('touchstart', unlockAudioOnInteraction);
-
-    video.addEventListener('volumechange', () => {
-      if (!video.muted && video.volume > 0 && !music.paused) {
-        userPausedMusic = true;
-        music.pause();
-        musicBtn.textContent = "Play Music";
-      }
-    });
-
-    // --- Confetti Animation ---
-    const canvas = document.getElementById('confetti');
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    let pieces = [];
-    const colors = ['#7e22ce', '#c084fc', '#f472b6', '#fbbf24', '#38bdf8'];
-
-    function launchConfetti() {
-      pieces = [];
-      for (let i = 0; i < 120; i++) {
-        pieces.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height - canvas.height,
-          size: Math.random() * 8 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          speed: Math.random() * 3 + 2,
-          angle: Math.random() * 360
-        });
-      }
-    }
-
-    function updateConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pieces.forEach((p) => {
-        p.y += p.speed;
-        p.angle += 2;
-        if (p.y > canvas.height) p.y = -10;
-        ctx.fillStyle = p.color;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.angle * Math.PI) / 180);
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
-      });
-      requestAnimationFrame(updateConfetti);
-    }
-
-    launchConfetti();
-    updateConfetti();
-  </script>
-</body>
-</html>
+      <button id="soundBtn" type="button">Mute Video</button>
+      <button id="switchWishBtn" class
