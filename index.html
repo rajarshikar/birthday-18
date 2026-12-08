@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy 18th Birthday! 🎉</title>
+  <title>Happy 18th Birthday, Priyadarshini! 🎉</title>
   <style>
     * {
       box-sizing: border-box;
@@ -51,7 +51,7 @@
     }
 
     h1 {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       margin-bottom: 12px;
       color: #581c87;
     }
@@ -61,6 +61,7 @@
       color: #3b0764;
       line-height: 1.65;
       margin-bottom: 20px;
+      transition: opacity 0.3s ease;
     }
 
     .meme-box {
@@ -138,15 +139,15 @@
 <body>
   <canvas id="confetti"></canvas>
 
-  <!-- Background Song -->
-  <audio id="bgMusic" src="birthday-song.mp3" preload="auto"></audio>
+  <!-- Background Song (Autoplay enabled + loop) -->
+  <audio id="bgMusic" src="birthday-song.mp3" preload="auto" autoplay loop></audio>
 
   <div class="card">
     <div class="date-badge">26 December • Level 18 Unlocked</div>
-    <h1>Happy 18th Birthday! 🎂</h1>
+    <h1>Happy 18th Birthday, Priyadarshini! 🎂</h1>
 
     <p class="message" id="wishText">
-      Congratulations on officially turning 18—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.
+      Congratulations on officially turning 18, Priyadarshini—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.
     </p>
 
     <!-- Muted by Default Video Meme Section -->
@@ -156,80 +157,130 @@
         <source id="videoSource" src="birthday-cat-1.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
-      <div class="meme-caption-bottom" id="memeBottom">Yeah right—enjoy the cake and have the best year!</div>
+      <div class="meme-caption-bottom" id="memeBottom">Yeah right—enjoy the cake, Priyadarshini!</div>
     </div>
 
     <!-- Controls -->
     <div class="btn-group">
-      <button id="musicBtn" onclick="toggleMusic()">Play Music</button>
-      <button class="secondary" onclick="toggleWish()">Switch Wish Style</button>
+      <button id="musicBtn" type="button">Pause Music</button>
+      <button id="switchWishBtn" class="secondary" type="button">Switch Wish Style</button>
     </div>
   </div>
 
   <script>
     const wishes = [
       {
-        text: "Congratulations on officially turning 18—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.",
+        text: "Congratulations on officially turning 18, Priyadarshini—meaning you can now get a driver's license, vote, and still have zero clue what you are doing most of the time! All jokes aside, wishing you endless happiness, good health, exciting adventures, and a truly wonderful year ahead.",
         top: "18 years old and suddenly mature?",
-        bottom: "Yeah right—enjoy the cake and have the best year!",
+        bottom: "Yeah right—enjoy the cake, Priyadarshini!",
         video: "birthday-cat-1.mp4"
       },
       {
-        text: "Welcome to 18! May this new chapter bring you genuine peace, big opportunities, loud laughs, and every single thing you have been hoping for. No matter how grown up you get, you will always have people cheering for you.",
-        top: "Happy Birthday to you!",
+        text: "Welcome to 18, Priyadarshini! May this new chapter bring you genuine peace, big opportunities, loud laughs, and every single thing you have been hoping for. No matter how grown up you get, you will always have people cheering for you.",
+        top: "Happy Birthday, Priyadarshini!",
         bottom: "Wishing you the sweetest 18th year ahead",
         video: "birthday-cat-2.mp4"
       }
     ];
 
     let wishIndex = 0;
+    let userPausedMusic = false;
+
     const music = document.getElementById('bgMusic');
-    const btn = document.getElementById('musicBtn');
+    const musicBtn = document.getElementById('musicBtn');
+    const switchBtn = document.getElementById('switchWishBtn');
     const video = document.getElementById('catVideo');
+    const videoSource = document.getElementById('videoSource');
+    const wishText = document.getElementById('wishText');
+    const memeTop = document.getElementById('memeTop');
+    const memeBottom = document.getElementById('memeBottom');
 
-    // Ensure video starts muted
+    // Ensure video starts muted by default
     video.muted = true;
+    video.defaultMuted = true;
 
-    function toggleWish() {
+    function switchWish() {
       wishIndex = (wishIndex + 1) % wishes.length;
       const current = wishes[wishIndex];
 
-      document.getElementById('wishText').textContent = current.text;
-      document.getElementById('memeTop').textContent = current.top;
-      document.getElementById('memeBottom').textContent = current.bottom;
+      wishText.textContent = current.text;
+      memeTop.textContent = current.top;
+      memeBottom.textContent = current.bottom;
 
-      const source = document.getElementById('videoSource');
-      source.src = current.video;
-      video.muted = true; // Keep muted when switching videos
+      videoSource.src = current.video;
+      video.muted = true;
       video.load();
       video.play().catch(() => {});
     }
 
+    // Automatically switch wishing style every 15 seconds
+    let wishInterval = setInterval(switchWish, 15000);
+
+    function manualSwitchWish() {
+      switchWish();
+      clearInterval(wishInterval);
+      wishInterval = setInterval(switchWish, 15000);
+    }
+
+    function tryAutoplayMusic() {
+      if (userPausedMusic) return;
+      video.muted = true;
+      music.play()
+        .then(() => {
+          musicBtn.textContent = "Pause Music";
+        })
+        .catch(() => {
+          musicBtn.textContent = "Play Music";
+        });
+    }
+
+    function unlockAudioOnInteraction() {
+      if (music.paused && !userPausedMusic) {
+        tryAutoplayMusic();
+      }
+      document.removeEventListener('click', unlockAudioOnInteraction);
+      document.removeEventListener('touchstart', unlockAudioOnInteraction);
+    }
+
     function toggleMusic() {
       if (music.paused) {
+        userPausedMusic = false;
         launchConfetti();
         video.muted = true;
-        music.play();
-        btn.textContent = "Pause Music";
+        music.play().catch(() => {});
+        musicBtn.textContent = "Pause Music";
       } else {
+        userPausedMusic = true;
         music.pause();
-        btn.textContent = "Play Music";
+        musicBtn.textContent = "Play Music";
       }
     }
 
-    // If the user manually unmutes the video, pause background music so they don't overlap
+    switchBtn.addEventListener('click', manualSwitchWish);
+    musicBtn.addEventListener('click', toggleMusic);
+    window.addEventListener('DOMContentLoaded', tryAutoplayMusic);
+    document.addEventListener('click', unlockAudioOnInteraction);
+    document.addEventListener('touchstart', unlockAudioOnInteraction);
+
     video.addEventListener('volumechange', () => {
       if (!video.muted && video.volume > 0 && !music.paused) {
+        userPausedMusic = true;
         music.pause();
-        btn.textContent = "Play Music";
+        musicBtn.textContent = "Play Music";
       }
     });
 
     // --- Confetti Animation ---
     const canvas = document.getElementById('confetti');
     const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
 
     let pieces = [];
     const colors = ['#7e22ce', '#c084fc', '#f472b6', '#fbbf24', '#38bdf8'];
